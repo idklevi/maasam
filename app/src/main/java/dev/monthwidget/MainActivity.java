@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         button.setText("Add to Home screen");
         button.setOnClickListener(v -> {
             if (!manager.isRequestPinAppWidgetSupported() || !manager.requestPinAppWidget(new ComponentName(this, MonthWidget.class), null, null))
-                words.setText("Touch and hold your Home screen, tap Widgets, and pick Almanac.");
+                words.setText("Touch and hold your Home screen, tap Widgets, and pick Maasam.");
         });
     }
 

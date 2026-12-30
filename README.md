@@ -1,6 +1,6 @@
-# Almanac
+# Maasam
 
-An Android home screen widget that shows the whole month with your events in each day, styled after the iOS calendar widgets.
+Maasam ("month" in Malayalam) is an Android home screen widget that shows the whole month with your events in each day, styled after the iOS calendar widgets.
 
 - Follows the phone's light or dark mode.
 - Shows events from every calendar that is synced to the phone and switched on. Declined events are hidden.
@@ -15,7 +15,7 @@ The only permission it asks for is `READ_CALENDAR`. It has no internet access.
 You need Android 12 or later.
 
 1. Build the APK (below), copy it to the phone and open it.
-2. Open Almanac and tap **Allow calendar**.
+2. Open Maasam and tap **Allow calendar**.
 3. Tap **Add to Home screen**, then touch and hold the widget to resize it.
 
 ## Build
@@ -50,4 +50,4 @@ The month is drawn as a picture because Android doesn't load custom fonts in wid
 
 ## Font
 
-Almanac includes [Inter](https://github.com/rsms/inter), licensed under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
+Maasam includes [Inter](https://github.com/rsms/inter), licensed under the [SIL Open Font License 1.1](licenses/Inter-OFL.txt).
