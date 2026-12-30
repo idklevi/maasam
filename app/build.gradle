@@ -1,19 +1,33 @@
 plugins { id "com.android.application" }
+
+// For the Play Store: put storeFile, storePassword, keyAlias and keyPassword in keystore.properties (never committed).
+def keystore = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
 android {
-    namespace = "dev.monthwidget"
+    namespace = "io.github.idklevi.maasam"
     compileSdk = 36
     defaultConfig {
-        applicationId = "dev.monthwidget"
+        applicationId = "io.github.idklevi.maasam"
         minSdk = 31
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "2.0"
+    }
+    signingConfigs {
+        if (keystoreFile.exists()) upload {
+            storeFile = rootProject.file(keystore["storeFile"])
+            storePassword = keystore["storePassword"]
+            keyAlias = keystore["keyAlias"]
+            keyPassword = keystore["keyPassword"]
+        }
     }
     buildTypes {
-        // Signed with this Mac's debug key: fine for installing on your own phone, not for Play.
+        // Without keystore.properties, the local debug key: fine for your own phone, refused by Play.
         release {
             minifyEnabled = false
-            signingConfig = signingConfigs.debug
+            signingConfig = keystoreFile.exists() ? signingConfigs.upload : signingConfigs.debug
         }
     }
     compileOptions {

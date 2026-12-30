@@ -1,4 +1,4 @@
-package dev.monthwidget;
+package io.github.idklevi.maasam;
 
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -25,7 +25,7 @@ public class CalendarWatch extends JobService {
     @Override public boolean onStartJob(JobParameters params) {
         new Thread(() -> {
             try {
-                MonthWidget.updateAll(this);
+                Widgets.updateAll(this);
             } finally {
                 jobFinished(params, false);
                 // A content trigger fires once, so set the next one.

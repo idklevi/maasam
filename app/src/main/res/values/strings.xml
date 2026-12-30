@@ -1,1 +1,10 @@
-<resources><string name="widget_description">The whole month with your events in each day</string></resources>
+<resources>
+    <string name="about_month">Every day with its events</string>
+    <string name="about_up_next">Today and what follows</string>
+    <string name="about_mini_month">The month at a glance</string>
+    <string name="about_up_next_wide">Today beside the days ahead</string>
+    <string name="about_today">The date, the month and what is next</string>
+    <string name="about_list">Your coming events, day by day</string>
+    <string name="about_day">Today, hour by hour</string>
+    <string name="about_month_next">The full month over your next events</string>
+</resources>

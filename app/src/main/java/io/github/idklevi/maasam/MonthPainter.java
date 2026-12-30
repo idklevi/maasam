@@ -1,7 +1,6 @@
-package dev.monthwidget;
+package io.github.idklevi.maasam;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -17,22 +16,21 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Paints the title and the month grid. Launchers refuse custom fonts in widget text, so both are pictures. */
-final class MonthPainter {
+/** Colors, type and the month grid with event names. All lengths are in dp: the canvas is scaled. */
+class MonthPainter {
     /** Width of the grid in the design; every length below is in these units. */
     private static final float DESIGN_WIDTH = 491f;
-    static final int WEEKDAY_ROW_DP = 24;
+    static final int WEEKDAY_ROW = 24;
     private static final int[] DARK_KINDS = {0xFF3B9DFF, 0xFF30D158, 0xFF40C8E0}, LIGHT_KINDS = {0xFF007AFF, 0xFF34C759, 0xFF30B0C7};
     private static final int[] DARK_TEXT = {0xFF9FD0FF, 0xFF90ECAA, 0xFF9BE6F3}, LIGHT_TEXT = {0xFF0050A8, 0xFF12652B, 0xFF0B5C6B};
 
-    private final boolean dark;
-    private final float density;
-    private final Typeface semibold, bold;
-    private final int ink, soft, off, line, red;
+    final boolean dark;
+    final Typeface regular, semibold, bold;
+    final int ink, soft, off, line, red;
 
     MonthPainter(Context context, boolean dark) {
         this.dark = dark;
-        density = context.getResources().getDisplayMetrics().density;
+        regular = context.getResources().getFont(R.font.inter_regular);
         semibold = context.getResources().getFont(R.font.inter_semibold);
         bold = context.getResources().getFont(R.font.inter_bold);
         ink = dark ? 0xFFFFFFFF : 0xFF000000;
@@ -51,30 +49,27 @@ final class MonthPainter {
         return (int) ((month.atEndOfMonth().toEpochDay() - gridStart(month).toEpochDay()) / 7) + 1;
     }
 
-    Bitmap title(YearMonth month, float widthDp) {
-        Bitmap bitmap = Bitmap.createBitmap(Math.round(widthDp * density), Math.round(44 * density), Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        TextPaint p = text(bold, 20 * density, ink);
+    /** Month name and year, left-aligned and centered on y. */
+    void title(Canvas c, YearMonth month, float x, float y, float room) {
+        TextPaint p = text(bold, 20, ink);
         p.setLetterSpacing(-0.02f);
         String name = month.getMonth().getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault());
         String year = " " + month.getYear();
-        float left = 5 * density, room = bitmap.getWidth() - left;
         if (p.measureText(name + year) > room) name = month.getMonth().getDisplayName(TextStyle.SHORT_STANDALONE, Locale.getDefault());
-        float base = bitmap.getHeight() / 2f - (p.ascent() + p.descent()) / 2;
-        canvas.drawText(name, left, base, p);
-        float x = left + p.measureText(name);
+        if (p.measureText(name + year) > room) year = "";
+        float base = y - (p.ascent() + p.descent()) / 2;
+        c.drawText(name, x, base, p);
+        x += p.measureText(name);
         p.setColor(red);
-        canvas.drawText(year, x, base, p);
-        return bitmap;
+        c.drawText(year, x, base, p);
     }
 
-    Bitmap grid(YearMonth month, LocalDate today, List<Event> events, float widthDp, float heightDp) {
-        Bitmap bitmap = Bitmap.createBitmap(Math.round(widthDp * density), Math.round(heightDp * density), Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(bitmap);
-        float k = Math.min(bitmap.getWidth() / DESIGN_WIDTH, density); // on tablets, stop growing the type
-        float cell = bitmap.getWidth() / 7f, top = WEEKDAY_ROW_DP * density;
+    /** The grid, from the canvas origin. */
+    void grid(Canvas c, YearMonth month, LocalDate today, List<Event> events, float width, float height) {
+        float k = Math.min(width / DESIGN_WIDTH, 1); // on tablets, stop growing the type
+        float cell = width / 7f, top = WEEKDAY_ROW;
         int weeks = weeks(month);
-        float rowHeight = (bitmap.getHeight() - top) / weeks;
+        float rowHeight = (height - top) / weeks;
         LocalDate start = gridStart(month);
 
         TextPaint head = text(semibold, 13 * k, soft);
@@ -84,7 +79,6 @@ final class MonthPainter {
             c.drawText(day, cell * (i + 0.5f), top / 2 - (head.ascent() + head.descent()) / 2, head);
         }
         for (int w = 0; w < weeks; w++) week(c, month, today, start.plusDays(7L * w), events, cell, top + w * rowHeight, rowHeight, k);
-        return bitmap;
     }
 
     private void week(Canvas c, YearMonth month, LocalDate today, LocalDate monday, List<Event> all, float cell, float y, float height, float k) {
@@ -93,7 +87,7 @@ final class MonthPainter {
         float numbers = 31 * k * tight, pill = 21 * k * tight, step = 23 * k * tight;
         Paint rule = new Paint();
         rule.setColor(line);
-        c.drawRect(0, y, cell * 7, y + Math.max(1, density / 2), rule);
+        c.drawRect(0, y, cell * 7, y + 0.7f, rule);
 
         TextPaint number = text(semibold, 17 * k * tight, ink);
         number.setTextAlign(Paint.Align.CENTER);
@@ -156,8 +150,7 @@ final class MonthPainter {
 
     /** @param tall height to use when the title needs a second line, or 0 if there is room for one line only */
     private void pill(Canvas c, Event e, float left, float right, float top, float height, float tall, float k) {
-        int base = e.customColor != 0 ? e.customColor | 0xFF000000 : (dark ? DARK_KINDS : LIGHT_KINDS)[e.kind];
-        int textColor = e.customColor != 0 ? mix(base, dark ? Color.WHITE : Color.BLACK, 0.55f) : (dark ? DARK_TEXT : LIGHT_TEXT)[e.kind];
+        int base = color(e), textColor = textColor(e);
         TextPaint p = text(semibold, 12.5f * k, textColor);
         p.setLetterSpacing(-0.015f);
         float cake = e.kind == Event.BIRTHDAY ? 11 * k : 0, textLeft = left + 5 * k + cake;
@@ -173,7 +166,7 @@ final class MonthPainter {
             box.setColor(base);
             c.drawRoundRect(left + w / 2, top + w / 2, right - w / 2, bottom - w / 2, radius, radius, box);
         } else {
-            box.setColor(base & 0xFFFFFF | (dark ? 0x45000000 : 0x28000000));
+            box.setColor(tint(e));
             c.drawRoundRect(left, top, right, bottom, radius, radius, box);
         }
         float lineHeight = (bottom - top - 5 * k) / lines.length;
@@ -183,6 +176,12 @@ final class MonthPainter {
         }
         if (cake > 0) cake(c, left + 5 * k, (top + bottom) / 2 - 4.5f * k, 9 * k / 12, textColor);
     }
+
+    int color(Event e) { return e.customColor != 0 ? e.customColor | 0xFF000000 : (dark ? DARK_KINDS : LIGHT_KINDS)[e.kind]; }
+
+    int textColor(Event e) { return e.customColor != 0 ? mix(color(e), dark ? Color.WHITE : Color.BLACK, 0.55f) : (dark ? DARK_TEXT : LIGHT_TEXT)[e.kind]; }
+
+    int tint(Event e) { return color(e) & 0xFFFFFF | (dark ? 0x45000000 : 0x28000000); }
 
     /** Whole words only, as many as fit. A word that is too long for its line gets smaller type, then dots. */
     static String[] fit(String title, TextPaint p, float width, int maxLines, float minSize) {
@@ -234,8 +233,8 @@ final class MonthPainter {
                 Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
     }
 
-    private static TextPaint text(Typeface face, float size, int color) {
-        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    static TextPaint text(Typeface face, float size, int color) {
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.LINEAR_TEXT_FLAG);
         p.setTypeface(face);
         p.setTextSize(size);
         p.setColor(color);
