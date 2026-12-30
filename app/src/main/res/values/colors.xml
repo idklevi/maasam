@@ -1,0 +1,4 @@
+<resources>
+    <color name="bg">#FFFFFF</color><color name="ink">#000000</color><color name="soft">#75757C</color>
+    <color name="button">#0F000000</color><color name="red">#FF3B30</color>
+</resources>
