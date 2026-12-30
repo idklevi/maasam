@@ -14,7 +14,7 @@ The only permission it asks for is `READ_CALENDAR`. It has no internet access.
 
 You need Android 12 or later.
 
-1. Build the APK (below), copy it to the phone and open it.
+1. Download the APK from the [latest release](https://github.com/idklevi/maasam/releases/latest) on your phone and open it. Android will ask you to allow installs from your browser.
 2. Open Maasam and tap **Allow calendar**.
 3. Tap **Add to Home screen**, then touch and hold the widget to resize it.
 
